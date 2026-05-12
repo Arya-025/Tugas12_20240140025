@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ultraman Defense Force — Register</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ultrared: #e63535;
+      --ultrablue: #1a6bff;
+      --ultraglow: #00c8ff;
+      --darkbg: #04060d;
+      --panelbg: #080e1e;
+      --border: #1a3060;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background-color: var(--darkbg);
+      color: #c8dff7;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Scanlines overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0,200,255,0.025) 0px,
+        rgba(0,200,255,0.025) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* ── Grid bg ── */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(26,107,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,107,255,0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* ── Orbitron font utility ── */
+    .font-orb { font-family: 'Orbitron', sans-serif; }
+
+    /* ── Glow text ── */
+    .glow-red  { text-shadow: 0 0 12px #e63535, 0 0 28px #e6353588; }
+    .glow-blue { text-shadow: 0 0 12px #00c8ff, 0 0 28px #00c8ff55; }
+    .glow-white{ text-shadow: 0 0 8px #ffffff88; }
+
+    /* ── Hex color timer tag ── */
+    .color-timer {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--ultrared);
+      box-shadow: 0 0 8px var(--ultrared);
+      animation: pulse-red 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse-red {
+      0%,100% { box-shadow: 0 0 6px var(--ultrared); }
+      50%      { box-shadow: 0 0 18px var(--ultrared), 0 0 30px #ff000055; }
+    }
+
+    /* ── Panel ── */
+    .panel {
+      background: var(--panelbg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      position: relative;
+    }
+    .panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: linear-gradient(135deg, rgba(26,107,255,0.25), transparent 60%) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* ── Corner accents ── */
+    .corner::before, .corner::after {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      border-color: var(--ultraglow);
+      border-style: solid;
+    }
+    .corner::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .corner::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    /* ── Form controls ── */
+    .ctrl {
+      width: 100%;
+      background: #060b18;
+      border: 1px solid #1a3060;
+      border-radius: 3px;
+      color: #c8dff7;
+      padding: 10px 14px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .ctrl:focus {
+      border-color: var(--ultraglow);
+      box-shadow: 0 0 0 2px rgba(0,200,255,0.15), inset 0 0 8px rgba(0,200,255,0.05);
+    }
+    select.ctrl option { background: #060b18; }
+
+    /* ── Submit btn ── */
+    .btn-submit {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #b01010 0%, #e63535 50%, #b01010 100%);
+      border: none;
+      color: #fff;
+      padding: 13px 0;
+      width: 100%;
+      border-radius: 3px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: filter 0.2s;
+      text-transform: uppercase;
+    }
+    .btn-submit:hover { filter: brightness(1.25); }
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: rgba(255,255,255,0.18);
+      transform: skewX(-20deg);
+      transition: left 0.4s;
+    }
+    .btn-submit:hover::before { left: 160%; }
+
+    /* ── Result card ── */
+    .result-card {
+      background: #04060e;
+      border: 1px solid #1a3060;
+      border-left: 3px solid var(--ultrablue);
+      border-radius: 3px;
+      padding: 10px 16px;
+      margin-bottom: 8px;
+    }
+    .result-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #4a7ab5;
+      margin-bottom: 2px;
+    }
+    .result-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      color: var(--ultraglow);
+    }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-family: 'Orbitron', sans-serif;
+    }
+    .badge-red  { background: rgba(230,53,53,0.18); color: #ff6b6b; border: 1px solid #e6353540; }
+    .badge-blue { background: rgba(0,200,255,0.12); color: var(--ultraglow); border: 1px solid #00c8ff30; }
+
+    /* ── Logo lines ── */
+    .logo-line { position: absolute; height: 2px; background: linear-gradient(90deg, transparent, var(--ultrared), transparent); }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border) 20%, var(--border) 80%, transparent);
+      margin: 20px 0;
+    }
+
+    /* ── Data output section ── */
+    #output-section {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    #output-section.visible { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Live clock ── */
+    #live-clock {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: var(--ultraglow);
+    }
+
+    /* ── Ultraman silhouette SVG deco ── */
+    .deco-svg { opacity: 0.07; pointer-events: none; }
+
+    /* ── Alert ── */
+    .alert {
+      background: rgba(230,53,53,0.12);
+      border: 1px solid #e6353540;
+      border-left: 3px solid var(--ultrared);
+      border-radius: 3px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #ff9a9a;
+      display: none;
+      margin-top: 8px;
+    }
+    .alert.show { display: block; }
+
+    /* ── Rank colors ── */
+    .rank-COMMANDER  { color: #ffd700; text-shadow: 0 0 10px #ffd70088; }
+    .rank-CAPTAIN    { color: #c0c0c0; text-shadow: 0 0 10px #c0c0c088; }
+    .rank-LIEUTENANT { color: #cd7f32; text-shadow: 0 0 10px #cd7f3288; }
+    .rank-RECRUIT    { color: #7fbfff; text-shadow: 0 0 10px #7fbfff88; }
+
+    /* ── Progress bar ── */
+    .prog-bar {
+      height: 3px;
+      background: #0d1a30;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--ultrablue), var(--ultraglow));
+      border-radius: 2px;
+      transition: width 0.8s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── Section header ── */
+    .sec-head {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #4a7ab5;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-head::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, #1a3060, transparent);
+    }
+  </style>
+</head>
+<body class="grid-bg">
+
+  <!-- ═══ TOP BAR ═══ -->
+  <div class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-6 py-2"
+       style="background:rgba(4,6,13,0.92); border-bottom:1px solid #1a3060; backdrop-filter:blur(8px);">
+    <div class="flex items-center gap-3">
+      <div class="color-timer"></div>
+      <span class="font-orb text-xs tracking-widest" style="color:#4a7ab5;">SCIENCE PATROL — UDF</span>
+    </div>
+    <div id="live-clock"></div>
+    <div class="flex items-center gap-2">
+      <span class="badge badge-blue">SYSTEM ACTIVE</span>
+      <span class="badge badge-red">ALERT LV.2</span>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN ═══ -->
+  <div class="max-w-2xl mx-auto px-4 pt-24 pb-16">
+
+    <!-- Header -->
+    <div class="text-center mb-10 relative">
+      <!-- Deco SVG ultraman silhouette hint -->
+      <svg class="deco-svg absolute -top-4 left-1/2 -translate-x-1/2 w-40 h-40" viewBox="0 0 100 120" fill="none">
+        <!-- simplified ultra silhouette -->
+        <ellipse cx="50" cy="18" rx="14" ry="17" fill="white"/>
+        <path d="M36 34 Q28 40 26 60 L36 60 Q38 48 50 44 Q62 48 64 60 L74 60 Q72 40 64 34Z" fill="white"/>
+        <path d="M26 60 L20 90 L34 88 L38 70 L36 60Z" fill="white"/>
+        <path d="M74 60 L80 90 L66 88 L62 70 L64 60Z" fill="white"/>
+        <path d="M36 60 L32 110 L44 112 L50 80 L56 112 L68 110 L64 60Z" fill="white"/>
+      </svg>
+
+      <div class="relative z-10">
+        <p class="font-orb text-xs tracking-widest mb-2" style="color:#4a7ab5;">— ULTRA DEFENSE FORCE —</p>
+        <h1 class="font-orb text-4xl font-black glow-red mb-1" style="color:#e63535;">
+          ULTRAMAN
+        </h1>
+        <h2 class="font-orb text-lg tracking-widest glow-blue" style="color:var(--ultraglow);">
+          AGENT REGISTRATION
+        </h2>
+        <div class="logo-line" style="width:80%;left:10%;top:50%;margin-top:30px;opacity:0.4;"></div>
+      </div>
+    </div>
+
+    <!-- Form Panel -->
+    <div class="panel corner p-6 mb-6">
+      <div class="sec-head">Identitas Agen</div>
+
+      <div class="grid grid-cols-1 gap-5">
+
+        <!-- Nama -->
+        <div>
+          <label class="block text-xs tracking-widest uppercase mb-2" style="color:#4a7ab5;">
+            Nama Lengkap
+          </label>
+          <input id="inp-name" type="text" class="ctrl" placeholder="Masukkan nama agen..." />
+        </div>
+
+        <!-- Dropdown: Divisi -->
+        <div>
+          <label class="block text-xs tracking-widest uppercase mb-2" style="color:#4a7ab5;">
+            Divisi Operasional
+          </label>
+          <select id="sel-division" class="ctrl">
+            <option value="">— Pilih Divisi —</option>
+            <option value="Science Patrol">🔬 Science Patrol</option>
+            <option value="Ultra Guard">⚡ Ultra Guard</option>
+            <option value="MAC — Monster Attack Crew">🚀 MAC — Monster Attack Crew</option>
+            <option value="ZAT — Zariba Attack Team">🛡️ ZAT — Zariba Attack Team</option>
+            <option value="TAC — Terrible-monster Attacking Crew">🌐 TAC — Terrible-monster Attacking Crew</option>
+            <option value="GUTS — Global Unlimited Task Squad">🌍 GUTS — Global Unlimited Task Squad</option>
+            <option value="XIG — eXpanded Interceptive Guardians">🔴 XIG — eXpanded Interceptive Guardians</option>
+          </select>
+        </div>
+
+        <!-- Dropdown: Pangkat -->
+        <div>
+          <label class="block text-xs tracking-widest uppercase mb-2" style="color:#4a7ab5;">
+            Pangkat / Rank
+          </label>
+          <select id="sel-rank" class="ctrl">
+            <option value="">— Pilih Pangkat —</option>
+            <option value="COMMANDER">⭐⭐⭐ Commander</option>
+            <option value="CAPTAIN">⭐⭐ Captain</option>
+            <option value="LIEUTENANT">⭐ Lieutenant</option>
+            <option value="RECRUIT">🔰 Recruit</option>
+          </select>
+        </div>
+
+        <!-- Dropdown: Spesialisasi -->
+        <div>
+          <label class="block text-xs tracking-widest uppercase mb-2" style="color:#4a7ab5;">
+            Spesialisasi Tempur
+          </label>
+          <select id="sel-spec" class="ctrl">
+            <option value="">— Pilih Spesialisasi —</option>
+            <option value="Kaiju Analyst">🔍 Kaiju Analyst</option>
+            <option value="Aerial Combat">✈️ Aerial Combat</option>
+            <option value="Ground Assault">🏃 Ground Assault</option>
+            <option value="Energy Weapons">⚡ Energy Weapons</option>
+            <option value="Intel & Recon">📡 Intel & Recon</option>
+            <option value="Medic & Support">💊 Medic & Support</option>
+          </select>
+        </div>
+
+        <!-- Tanggal Bergabung -->
+        <div>
+          <label class="block text-xs tracking-widest uppercase mb-2" style="color:#4a7ab5;">
+            Tanggal Bergabung
+          </label>
+          <input id="inp-date" type="date" class="ctrl" />
+        </div>
+
+        <!-- Tanggal Lahir -->
+        <div>
+          <label class="block text-xs tracking-widest uppercase mb-2" style="color:#4a7ab5;">
+            Tanggal Lahir
+          </label>
+          <input id="inp-dob" type="date" class="ctrl" />
+        </div>
+
+        <!-- Alert -->
+        <div id="form-alert" class="alert">
+          ⚠ Semua field wajib diisi sebelum mendaftarkan agen!
+        </div>
+
+        <!-- Progress bar -->
+        <div>
+          <div class="flex justify-between text-xs mb-1" style="color:#4a7ab5;">
+            <span class="font-orb tracking-widest">FORM COMPLETION</span>
+            <span id="prog-pct" class="font-orb" style="color:var(--ultraglow);">0%</span>
+          </div>
+          <div class="prog-bar">
+            <div class="prog-fill" id="prog-fill"></div>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button class="btn-submit" onclick="submitForm()">
+          ▶ DAFTARKAN AGEN
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══ OUTPUT SECTION ═══ -->
+    <div id="output-section">
+
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-orb text-sm tracking-widest glow-blue" style="color:var(--ultraglow);">
+          ◈ DATA AGEN TERDAFTAR
+        </h3>
+        <span class="badge badge-blue">VERIFIED</span>
+      </div>
+
+      <!-- ID Card -->
+      <div class="panel corner p-5 mb-4" style="border-left: 3px solid var(--ultrared);">
+        <div class="sec-head">Kartu Identitas Agen</div>
+
+        <div class="flex items-start gap-5">
+          <!-- Avatar -->
+          <div class="flex-shrink-0">
+            <div id="avatar-circle"
+                 style="width:72px;height:72px;border-radius:4px;
+                        background:linear-gradient(135deg,#0d1a30,#1a3060);
+                        border:1px solid var(--ultrablue);
+                        display:flex;align-items:center;justify-content:center;
+                        font-family:'Orbitron',sans-serif;font-size:22px;font-weight:700;
+                        color:var(--ultraglow);position:relative;">
+              <span id="avatar-initials">??</span>
+              <div style="position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
+                          width:90%;height:3px;background:var(--ultrared);
+                          box-shadow:0 0 8px var(--ultrared);border-radius:2px;"></div>
+            </div>
+            <div class="text-center mt-3 text-xs font-orb tracking-widest" style="color:#4a7ab5;">ID</div>
+            <div id="agent-id" class="text-center font-orb text-xs" style="color:var(--ultraglow);"></div>
+          </div>
+
+          <!-- Info grid -->
+          <div class="flex-1 grid grid-cols-1 gap-2">
+            <div class="result-card">
+              <div class="result-label">Nama Agen</div>
+              <div class="result-value" id="out-name">—</div>
+            </div>
+            <div class="result-card">
+              <div class="result-label">Divisi</div>
+              <div class="result-value text-sm" id="out-division">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rank & Spec -->
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div class="panel p-4">
+          <div class="result-label">Pangkat</div>
+          <div class="result-value" id="out-rank" style="font-size:13px;">—</div>
+        </div>
+        <div class="panel p-4">
+          <div class="result-label">Spesialisasi</div>
+          <div class="result-value" id="out-spec" style="font-size:12px;">—</div>
+        </div>
+      </div>
+
+      <!-- Dates -->
+      <div class="panel corner p-5 mb-4">
+        <div class="sec-head">Informasi Tanggal</div>
+        <div class="grid grid-cols-1 gap-3">
+
+          <div class="result-card" style="border-left-color:var(--ultraglow);">
+            <div class="result-label">📅 Tanggal Bergabung</div>
+            <div class="result-value" id="out-join" style="font-size:13px;">—</div>
+            <div id="out-join-day" class="text-xs mt-1" style="color:#4a7ab5;">—</div>
+          </div>
+
+          <div class="result-card" style="border-left-color:#ffd700;">
+            <div class="result-label">🎂 Tanggal Lahir</div>
+            <div class="result-value" id="out-dob" style="font-size:13px;">—</div>
+            <div class="flex gap-4 mt-1">
+              <span class="text-xs" style="color:#4a7ab5;" id="out-age">—</span>
+              <span class="text-xs" style="color:#4a7ab5;" id="out-zodiac">—</span>
+            </div>
+          </div>
+
+          <div class="result-card" style="border-left-color:var(--ultrared);">
+            <div class="result-label">⏱ Waktu Registrasi</div>
+            <div class="result-value" id="out-reg-time" style="font-size:13px;">—</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Mission clearance -->
+      <div class="panel p-4 mb-4" style="border-color:#1a3060;">
+        <div class="sec-head">Mission Clearance Level</div>
+        <div id="clearance-bar-wrap">
+          <div class="flex justify-between text-xs mb-1">
+            <span style="color:#4a7ab5;" class="font-orb tracking-widest">CLEARANCE</span>
+            <span id="clearance-label" class="font-orb" style="color:var(--ultraglow);">—</span>
+          </div>
+          <div class="prog-bar" style="height:6px;">
+            <div class="prog-fill" id="clearance-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reset -->
+      <button onclick="resetForm()"
+              class="w-full font-orb text-xs tracking-widest uppercase py-3 mt-2"
+              style="background:transparent;border:1px solid #1a3060;border-radius:3px;
+                     color:#4a7ab5;cursor:pointer;transition:all 0.2s;"
+              onmouseover="this.style.borderColor='var(--ultrablue)';this.style.color='var(--ultraglow)';"
+              onmouseout="this.style.borderColor='#1a3060';this.style.color='#4a7ab5';">
+        ↺ Reset & Daftarkan Agen Baru
+      </button>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-10">
+      <div class="divider"></div>
+      <p class="font-orb text-xs tracking-widest" style="color:#1e3050;">
+        ULTRA DEFENSE FORCE — CLASSIFIED SYSTEM v3.84
+      </p>
+      <p class="text-xs mt-1" style="color:#1a2a40;">Shuhari — "ULTRA" ウルトラマン © 1966 Tsuburaya Productions</p>
+    </div>
+
+  </div>
+
+  <script>
+    // ── Live Clock ──
+    function updateClock() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2,'0');
+      document.getElementById('live-clock').textContent =
+        `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ── Progress tracker ──
+    const fields = ['inp-name','sel-division','sel-rank','sel-spec','inp-date','inp-dob'];
+    function updateProgress() {
+      const filled = fields.filter(id => document.getElementById(id).value.trim() !== '').length;
+      const pct = Math.round((filled / fields.length) * 100);
+      document.getElementById('prog-fill').style.width = pct + '%';
+      document.getElementById('prog-pct').textContent = pct + '%';
+    }
+    fields.forEach(id => document.getElementById(id).addEventListener('input', updateProgress));
+    fields.forEach(id => document.getElementById(id).addEventListener('change', updateProgress));
+
+    // ── Helpers ──
+    function formatDate(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr + 'T00:00:00');
+      const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+      const months = ['Januari','Februari','Maret','April','Mei','Juni',
+                      'Juli','Agustus','September','Oktober','November','Desember'];
+      return {
+        full: `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`,
+        day: days[d.getDay()],
+        iso: dateStr
+      };
+    }
+
+    function calcAge(dobStr) {
+      if (!dobStr) return '—';
+      const dob = new Date(dobStr + 'T00:00:00');
+      const now = new Date();
+      let age = now.getFullYear() - dob.getFullYear();
+      const m = now.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+      return `${age} Tahun`;
+    }
+
+    function getZodiac(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      const m = d.getMonth() + 1, day = d.getDate();
+      const signs = [
+        [1,20,'Aquarius'],[2,19,'Pisces'],[3,21,'Aries'],[4,20,'Taurus'],
+        [5,21,'Gemini'],[6,21,'Cancer'],[7,23,'Leo'],[8,23,'Virgo'],
+        [9,23,'Libra'],[10,23,'Scorpio'],[11,22,'Sagittarius'],[12,22,'Capricorn']
+      ];
+      for (const [sm, sd, name] of signs) {
+        if (m === sm && day < sd) return `♈ ${name}`;
+        if (m === sm + 1 && day >= sd) return `♈ ${name}`;
+      }
+      const last = signs[m - 1];
+      return last ? `♈ ${last[2]}` : '';
+    }
+
+    function getClearance(rank) {
+      const map = {
+        'COMMANDER':  { pct: 100, label: 'ULTRA — LEVEL 5' },
+        'CAPTAIN':    { pct: 72,  label: 'ALPHA — LEVEL 3' },
+        'LIEUTENANT': { pct: 45,  label: 'BETA — LEVEL 2'  },
+        'RECRUIT':    { pct: 20,  label: 'GAMMA — LEVEL 1'  },
+      };
+      return map[rank] || { pct: 10, label: 'UNCLASSIFIED' };
+    }
+
+    function genID() {
+      return 'UDF-' + Math.random().toString(36).slice(2,6).toUpperCase() + '-' +
+             String(Date.now()).slice(-4);
+    }
+
+    function getInitials(name) {
+      return name.split(' ').slice(0,2).map(w => w[0]?.toUpperCase() || '').join('') || '??';
+    }
+
+    // ── Submit ──
+    function submitForm() {
+      const name     = document.getElementById('inp-name').value.trim();
+      const division = document.getElementById('sel-division').value;
+      const rank     = document.getElementById('sel-rank').value;
+      const spec     = document.getElementById('sel-spec').value;
+      const joinDate = document.getElementById('inp-date').value;
+      const dob      = document.getElementById('inp-dob').value;
+      const alert    = document.getElementById('form-alert');
+
+      if (!name || !division || !rank || !spec || !joinDate || !dob) {
+        alert.classList.add('show');
+        return;
+      }
+      alert.classList.remove('show');
+
+      // Populate output
+      document.getElementById('out-name').textContent     = name;
+      document.getElementById('avatar-initials').textContent = getInitials(name);
+      document.getElementById('agent-id').textContent     = genID();
+      document.getElementById('out-division').textContent = division;
+
+      const rankEl = document.getElementById('out-rank');
+      rankEl.textContent = rank;
+      rankEl.className   = 'result-value rank-' + rank;
+
+      document.getElementById('out-spec').textContent = spec;
+
+      const joinFmt = formatDate(joinDate);
+      document.getElementById('out-join').textContent     = joinFmt.full;
+      document.getElementById('out-join-day').textContent = `Hari: ${joinFmt.day}`;
+
+      const dobFmt = formatDate(dob);
+      document.getElementById('out-dob').textContent     = dobFmt.full;
+      document.getElementById('out-age').textContent     = `Usia: ${calcAge(dob)}`;
+      document.getElementById('out-zodiac').textContent  = getZodiac(dob);
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2,'0');
+      document.getElementById('out-reg-time').textContent =
+        `${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} — ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+      const cl = getClearance(rank);
+      document.getElementById('clearance-label').textContent = cl.label;
+      setTimeout(() => {
+        document.getElementById('clearance-fill').style.width = cl.pct + '%';
+      }, 300);
+
+      // Show
+      const out = document.getElementById('output-section');
+      out.classList.remove('visible');
+      void out.offsetWidth; // reflow
+      out.classList.add('visible');
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── Reset ──
+    function resetForm() {
+      fields.forEach(id => { document.getElementById(id).value = ''; });
+      updateProgress();
+      document.getElementById('output-section').classList.remove('visible');
+      document.getElementById('form-alert').classList.remove('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ── Set today as default join date ──
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('inp-date').value = todayStr;
+    updateProgress();
+  </script>
+</body>
+</html>
